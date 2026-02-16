@@ -4,7 +4,7 @@
   "description": "Attach any dev server to a local domain — like magic DNS for localhost",
   "type": "module",
   "bin": {
-    "ld": "./cli.js"
+    "ld": "./src/cli.js"
   },
   "dependencies": {
     "chalk": "^5.3.0"
