@@ -1,0 +1,12 @@
+{
+  "name": "ld-cli",
+  "version": "1.0.0",
+  "description": "Attach any dev server to a local domain — like magic DNS for localhost",
+  "type": "module",
+  "bin": {
+    "ld": "./cli.js"
+  },
+  "dependencies": {
+    "chalk": "^5.3.0"
+  }
+}
