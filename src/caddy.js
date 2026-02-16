@@ -1,5 +1,7 @@
 import fs from "fs";
 import { execSync, spawnSync } from "child_process";
+import { createInterface } from "readline";
+import chalk from "chalk";
 import { LOCALDEV_DIR } from "./sessions.js";
 import path from "path";
 
@@ -30,6 +32,47 @@ export function generateCaddyfile(sessions) {
 
 export function isCaddyInstalled() {
   try { execSync("which caddy", { stdio: "pipe" }); return true; } catch { return false; }
+}
+
+function ask(question) {
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  return new Promise((resolve) => {
+    rl.question(question, (answer) => {
+      rl.close();
+      resolve(answer.trim());
+    });
+  });
+}
+
+function isBrewInstalled() {
+  try { execSync("which brew", { stdio: "pipe" }); return true; } catch { return false; }
+}
+
+export async function ensureCaddy() {
+  if (isCaddyInstalled()) return;
+
+  if (!isBrewInstalled()) {
+    throw new Error(
+      "Caddy is required but not installed.\n" +
+      "  Homebrew not found — install Caddy manually: https://caddyserver.com/docs/install"
+    );
+  }
+
+  const answer = await ask(
+    chalk.yellow("  Caddy is required but not installed. Install via Homebrew? [Y/n] ")
+  );
+
+  if (answer.toLowerCase() === "n" || answer.toLowerCase() === "no") {
+    throw new Error("Caddy is required. Install with: brew install caddy");
+  }
+
+  console.log(chalk.gray("  Installing Caddy..."));
+  try {
+    execSync("brew install caddy", { stdio: "inherit" });
+    console.log(chalk.green("  ✔ Caddy installed successfully\n"));
+  } catch {
+    throw new Error("Failed to install Caddy via Homebrew. Try manually: brew install caddy");
+  }
 }
 
 export function isCaddyRunning() {

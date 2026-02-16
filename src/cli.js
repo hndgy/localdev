@@ -7,7 +7,7 @@ import chalk from "chalk";
 import { getSessions, registerSession, unregisterSession, LOCALDEV_DIR } from "./sessions.js";
 import { allocatePort, detectPortFromOutput } from "./ports.js";
 import { syncHosts, flushDNS } from "./hosts.js";
-import { generateCaddyfile, reloadCaddy, isCaddyInstalled } from "./caddy.js";
+import { generateCaddyfile, reloadCaddy, ensureCaddy } from "./caddy.js";
 
 // ── Parse Arguments ───────────────────────────────────────────────
 //
@@ -94,11 +94,8 @@ const commandStr = userCmd.join(" ");
 
 // ── Main ──────────────────────────────────────────────────────────
 async function main() {
-  // Preflight check
-  if (!isCaddyInstalled()) {
-    console.error(chalk.red("✖ Caddy is not installed. Run: brew install caddy"));
-    process.exit(1);
-  }
+  // Preflight check — install Caddy if missing
+  await ensureCaddy();
 
   // Allocate port
   const port = portOverride || (await allocatePort());
