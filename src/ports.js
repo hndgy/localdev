@@ -4,7 +4,7 @@ import { getSessions } from "./sessions.js";
 /**
  * Reserved ports — common dev servers and databases.
  *
- * WHY: if ld grabs port 3000 and injects it via PORT env var, but then
+ * WHY: if localdev grabs port 3000 and injects it via PORT env var, but then
  * you open another terminal and `pnpm create vite`, Vite tries 3000,
  * finds it taken, falls back to 3001... and confusion ensues.
  *

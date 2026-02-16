@@ -2,11 +2,11 @@ import { execSync } from "child_process";
 import fs from "fs";
 
 const HOSTS_FILE = "/etc/hosts";
-const MARKER_START = "# >>> ld managed — do not edit manually";
-const MARKER_END = "# <<< ld managed";
+const MARKER_START = "# >>> localdev managed — do not edit manually";
+const MARKER_END = "# <<< localdev managed";
 
 /**
- * Rebuild the ld-managed block in /etc/hosts from active sessions.
+ * Rebuild the localdev-managed block in /etc/hosts from active sessions.
  *
  * Uses a marker-based approach: everything between our markers
  * gets replaced wholesale. Content outside the markers is untouched.
@@ -31,7 +31,7 @@ export function syncHosts(sessions) {
 
   if (entries.length > 0) {
     const lines = entries.map(
-      ([name, s]) => `127.0.0.1   ${s.domain}  # ld:${name}`
+      ([name, s]) => `127.0.0.1   ${s.domain}  # localdev:${name}`
     );
     block = [MARKER_START, ...lines, MARKER_END].join("\n");
   }
@@ -39,7 +39,7 @@ export function syncHosts(sessions) {
   const parts = [before, block, after].filter(Boolean);
   const newContent = parts.join("\n\n") + "\n";
 
-  const tmp = "/tmp/ld-hosts-tmp";
+  const tmp = "/tmp/localdev-hosts-tmp";
   fs.writeFileSync(tmp, newContent);
 
   try {

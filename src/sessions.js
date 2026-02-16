@@ -5,10 +5,10 @@ import os from "os";
 /**
  * Why a session registry?
  *
- * You might run multiple ld instances at once:
- *   Terminal 1: ld frontend -- pnpm dev
- *   Terminal 2: ld api -- npm run dev
- *   Terminal 3: ld blog -- astro dev
+ * You might run multiple localdev instances at once:
+ *   Terminal 1: localdev frontend -- pnpm dev
+ *   Terminal 2: localdev api -- npm run dev
+ *   Terminal 3: localdev blog -- astro dev
  *
  * Each instance adds its own entry. When one exits, it only
  * removes ITS entry — the others stay live. The Caddyfile and
@@ -18,11 +18,11 @@ import os from "os";
  * its name, and erases it when it leaves.
  */
 
-export const LD_DIR = path.join(os.homedir(), ".ld");
-const SESSIONS_FILE = path.join(LD_DIR, "sessions.json");
+export const LOCALDEV_DIR = path.join(os.homedir(), ".localdev");
+const SESSIONS_FILE = path.join(LOCALDEV_DIR, "sessions.json");
 
 function ensureDir() {
-  if (!fs.existsSync(LD_DIR)) fs.mkdirSync(LD_DIR, { recursive: true });
+  if (!fs.existsSync(LOCALDEV_DIR)) fs.mkdirSync(LOCALDEV_DIR, { recursive: true });
 }
 
 export function getSessions() {

@@ -4,22 +4,22 @@ import { spawn } from "child_process";
 import fs from "fs";
 import path from "path";
 import chalk from "chalk";
-import { getSessions, registerSession, unregisterSession, LD_DIR } from "./sessions.js";
+import { getSessions, registerSession, unregisterSession, LOCALDEV_DIR } from "./sessions.js";
 import { allocatePort, detectPortFromOutput } from "./ports.js";
 import { syncHosts, flushDNS } from "./hosts.js";
 import { generateCaddyfile, reloadCaddy, isCaddyInstalled } from "./caddy.js";
 
 // ── Parse Arguments ───────────────────────────────────────────────
 //
-// Usage: ld <name> [options] -- <command...>
+// Usage: localdev <name> [options] -- <command...>
 //
 // Examples:
-//   ld frontend -- pnpm dev
-//   ld api --port 4000 -- npm run dev
-//   ld blog --suffix dev -- astro dev
-//   ld docs -- npx serve ./dist
+//   localdev frontend -- pnpm dev
+//   localdev api --port 4000 -- npm run dev
+//   localdev blog --suffix dev -- astro dev
+//   localdev docs -- npx serve ./dist
 //
-// The "--" separator is key: everything before is ld's options,
+// The "--" separator is key: everything before is localdev's options,
 // everything after is YOUR command.
 
 const args = process.argv.slice(2);
@@ -47,7 +47,7 @@ if (dashIdx === -1 || dashIdx === 0) {
   process.exit(1);
 }
 
-const ldArgs = args.slice(0, dashIdx);
+const appArgs = args.slice(0, dashIdx);
 const userCmd = args.slice(dashIdx + 1);
 
 if (userCmd.length === 0) {
@@ -56,8 +56,8 @@ if (userCmd.length === 0) {
   process.exit(1);
 }
 
-// Parse ld args
-const name = ldArgs[0];
+// Parse localdev args
+const name = appArgs[0];
 if (!name || name.startsWith("-")) {
   console.error(chalk.red("✖ First argument must be the app name"));
   printUsage();
@@ -76,14 +76,14 @@ if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(name)) {
 let portOverride = null;
 let suffix = "test";
 
-for (let i = 1; i < ldArgs.length; i++) {
-  if ((ldArgs[i] === "--port" || ldArgs[i] === "-p") && ldArgs[i + 1]) {
-    portOverride = parseInt(ldArgs[i + 1], 10);
+for (let i = 1; i < appArgs.length; i++) {
+  if ((appArgs[i] === "--port" || appArgs[i] === "-p") && appArgs[i + 1]) {
+    portOverride = parseInt(appArgs[i + 1], 10);
     i++;
-  } else if ((ldArgs[i] === "--suffix" || ldArgs[i] === "-s") && ldArgs[i + 1]) {
-    suffix = ldArgs[i + 1].replace(/^\./, "");
+  } else if ((appArgs[i] === "--suffix" || appArgs[i] === "-s") && appArgs[i + 1]) {
+    suffix = appArgs[i + 1].replace(/^\./, "");
     i++;
-  } else if (ldArgs[i] === "--help" || ldArgs[i] === "-h") {
+  } else if (appArgs[i] === "--help" || appArgs[i] === "-h") {
     printUsage();
     process.exit(0);
   }
@@ -104,7 +104,7 @@ async function main() {
   const port = portOverride || (await allocatePort());
 
   console.log("");
-  console.log(chalk.bold("  ⚡ ld"));
+  console.log(chalk.bold("  ⚡ localdev"));
   console.log("");
   console.log(`  ${chalk.gray("App")}       ${chalk.cyan(name)}`);
   console.log(`  ${chalk.gray("Domain")}    ${chalk.green(`http://${domain}`)}`);
@@ -199,7 +199,7 @@ async function main() {
   // This is CRITICAL. Without cleanup:
   //   - /etc/hosts keeps stale entries
   //   - Caddy keeps proxying to dead ports
-  //   - Next `ld` invocation with same name fails
+  //   - Next `localdev` invocation with same name fails
   //
   function cleanup() {
     console.log(chalk.gray(`\n\n  Cleaning up ${name}...`));
@@ -248,7 +248,7 @@ function updateProxyPort(appName, realPort) {
     const sessions = getSessions();
     if (sessions[appName]) {
       sessions[appName].port = realPort;
-      const sessionsFile = path.join(LD_DIR, "sessions.json");
+      const sessionsFile = path.join(LOCALDEV_DIR, "sessions.json");
       fs.writeFileSync(sessionsFile, JSON.stringify(sessions, null, 2));
       generateCaddyfile(sessions);
       reloadCaddy(sessions);
@@ -307,20 +307,20 @@ function cleanSessions() {
 
 function printUsage() {
   console.log("");
-  console.log(chalk.bold("  ⚡ ld") + " — attach a local domain to any dev server");
+  console.log(chalk.bold("  ⚡ localdev") + " — attach a local domain to any dev server");
   console.log("");
   console.log(chalk.yellow("  Usage:"));
-  console.log("    ld <name> [options] -- <command...>");
+  console.log("    localdev <name> [options] -- <command...>");
   console.log("");
   console.log(chalk.yellow("  Examples:"));
-  console.log("    ld frontend -- pnpm dev");
-  console.log("    ld api --port 4000 -- npm run dev");
-  console.log("    ld blog --suffix dev -- astro dev");
-  console.log("    ld docs -- npx serve ./dist");
+  console.log("    localdev frontend -- pnpm dev");
+  console.log("    localdev api --port 4000 -- npm run dev");
+  console.log("    localdev blog --suffix dev -- astro dev");
+  console.log("    localdev docs -- npx serve ./dist");
   console.log("");
   console.log(chalk.yellow("  Commands:"));
-  console.log("    ld ls              List active sessions");
-  console.log("    ld clean           Remove stale sessions & cleanup");
+  console.log("    localdev ls              List active sessions");
+  console.log("    localdev clean           Remove stale sessions & cleanup");
   console.log("");
   console.log(chalk.yellow("  Options:"));
   console.log("    -p, --port <port>      Override port (default: auto)");

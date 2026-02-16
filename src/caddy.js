@@ -1,9 +1,9 @@
 import fs from "fs";
 import { execSync, spawnSync } from "child_process";
-import { LD_DIR } from "./sessions.js";
+import { LOCALDEV_DIR } from "./sessions.js";
 import path from "path";
 
-const CADDYFILE = path.join(LD_DIR, "Caddyfile");
+const CADDYFILE = path.join(LOCALDEV_DIR, "Caddyfile");
 
 /**
  * Regenerate the Caddyfile from all active sessions.
@@ -23,7 +23,7 @@ export function generateCaddyfile(sessions) {
   );
 
   const content =
-    `# ── ld Caddyfile ── auto-generated ──\n\n` + blocks.join("\n\n") + "\n";
+    `# ── localdev Caddyfile ── auto-generated ──\n\n` + blocks.join("\n\n") + "\n";
 
   fs.writeFileSync(CADDYFILE, content);
 }
@@ -38,7 +38,7 @@ export function isCaddyRunning() {
 
 /**
  * Stop any stale Caddy process that might be holding the admin port.
- * This happens when a previous `ld` was force-killed without cleanup.
+ * This happens when a previous `localdev` was force-killed without cleanup.
  */
 function stopStaleCaddy() {
   try { execSync("caddy stop", { stdio: "pipe", timeout: 5000 }); } catch {}
