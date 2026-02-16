@@ -1,11 +1,34 @@
 {
-  "name": "ld-cli",
+  "name": "localdev",
   "version": "1.0.0",
   "description": "Attach any dev server to a local domain — like magic DNS for localhost",
   "type": "module",
+  "license": "MIT",
   "bin": {
-    "ld": "./src/cli.js"
+    "localdev": "./src/cli.js"
   },
+  "files": [
+    "src/"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "local",
+    "domain",
+    "dev",
+    "server",
+    "proxy",
+    "caddy",
+    "dns",
+    "hosts",
+    "cli"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hndgy/localdev.git"
+  },
+  "homepage": "https://github.com/hndgy/localdev",
   "dependencies": {
     "chalk": "^5.3.0"
   }

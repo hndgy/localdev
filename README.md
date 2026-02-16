@@ -1,11 +1,11 @@
-# ⚡ ld — Local Domain CLI
+# ⚡ localdev — Local Domain CLI
 
 Attach any dev server to a custom local domain in one command.
 
 ```bash
-ld frontend -- pnpm dev        # → http://frontend.test
-ld api -- npm run dev           # → http://api.test
-ld docs -- npx serve ./dist     # → http://docs.test
+localdev frontend -- pnpm dev        # → http://frontend.test
+localdev api -- npm run dev           # → http://api.test
+localdev docs -- npx serve ./dist     # → http://docs.test
 ```
 
 No config files. No dashboard. Just prefix your dev command and you're live.
@@ -13,9 +13,9 @@ No config files. No dashboard. Just prefix your dev command and you're live.
 ## How it works
 
 ```
-ld frontend -- pnpm dev
+localdev frontend -- pnpm dev
 
-  ⚡ ld
+  ⚡ localdev
 
   App       frontend
   Domain    http://frontend.test
@@ -41,34 +41,33 @@ When you hit **Ctrl+C**, everything is cleaned up automatically — /etc/hosts e
 3. **Port detection** — also watches stdout for port announcements as a fallback
 4. **DNS** — adds `name.test → 127.0.0.1` in `/etc/hosts`
 5. **Reverse proxy** — Caddy routes `Host: name.test` → `localhost:PORT`
-6. **Session registry** — multiple `ld` instances coexist peacefully via `~/.ld/sessions.json`
+6. **Session registry** — multiple `localdev` instances coexist peacefully via `~/.localdev/sessions.json`
 
 ## Install
 
 ```bash
-brew install caddy      # reverse proxy (one-time)
-cd ld
-npm install
-npm link                # makes `ld` available globally
+npm i -g localdev
 ```
+
+Caddy (reverse proxy) is installed automatically on first run if missing.
 
 ## Usage
 
 ```bash
 # Basic usage
-ld <n> -- <command>
+localdev <n> -- <command>
 
 # Override port
-ld api --port 4000 -- npm run dev
+localdev api --port 4000 -- npm run dev
 
 # Custom domain suffix (default: .test)
-ld blog --suffix dev -- astro dev    # → http://blog.dev
+localdev blog --suffix dev -- astro dev    # → http://blog.dev
 
 # List active sessions
-ld ls
+localdev ls
 
 # Clean up stale sessions (crashed processes)
-ld clean
+localdev clean
 ```
 
 ## Multiple sessions
@@ -77,19 +76,19 @@ Run them in separate terminals — they all coexist:
 
 ```bash
 # Terminal 1
-ld frontend -- pnpm dev          # → http://frontend.test
+localdev frontend -- pnpm dev          # → http://frontend.test
 
 # Terminal 2
-ld api -- npm run dev             # → http://api.test
+localdev api -- npm run dev             # → http://api.test
 
 # Terminal 3
-ld admin -- vite --port 34821    # → http://admin.test
+localdev admin -- vite --port 34821    # → http://admin.test
 ```
 
 Check what's running:
 
 ```bash
-$ ld ls
+$ localdev ls
 
   ⚡ Active sessions
 
@@ -106,5 +105,5 @@ On macOS, `.local` is used by mDNS/Bonjour (AirDrop, printer discovery, etc.), c
 
 | Path | Purpose |
 |------|---------|
-| `~/.ld/sessions.json` | Active session registry |
-| `~/.ld/Caddyfile` | Generated Caddy config |
+| `~/.localdev/sessions.json` | Active session registry |
+| `~/.localdev/Caddyfile` | Generated Caddy config |
